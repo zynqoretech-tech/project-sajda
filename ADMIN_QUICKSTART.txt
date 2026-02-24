@@ -1,0 +1,176 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║         SAJDA FLOORING ADMIN PANEL - QUICK START GUIDE            ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+🚀 GET STARTED IN 5 STEPS
+
+═════════════════════════════════════════════════════════════════════
+
+STEP 1: VERIFY SUPABASE CONNECTION
+─────────────────────────────────────
+☐ Check "Vars" section in sidebar for:
+  - NEXT_PUBLIC_SUPABASE_URL
+  - NEXT_PUBLIC_SUPABASE_ANON_KEY
+☐ Both should have values set
+☐ If missing, configure in Vercel project settings
+
+═════════════════════════════════════════════════════════════════════
+
+STEP 2: EXECUTE DATABASE MIGRATION
+─────────────────────────────────────
+☐ Go to your Supabase Dashboard
+☐ Open SQL Editor
+☐ Copy content from: scripts/001_create_admin_schema.sql
+☐ Paste into SQL Editor
+☐ Click "RUN"
+☐ Wait for confirmation: "Database tables created successfully"
+
+═════════════════════════════════════════════════════════════════════
+
+STEP 3: CREATE FIRST ADMIN USER
+─────────────────────────────────────
+☐ In Supabase SQL Editor, run:
+
+   INSERT INTO public.admin_users (email, role, created_at)
+   VALUES ('your-email@example.com', 'admin', NOW());
+
+☐ Replace 'your-email@example.com' with your email
+☐ Click "RUN"
+
+═════════════════════════════════════════════════════════════════════
+
+STEP 4: CREATE SUPABASE AUTH USER
+─────────────────────────────────────
+☐ Go to Supabase Dashboard
+☐ Navigate to Authentication → Users
+☐ Click "Add User"
+☐ Enter email: (same as Step 3)
+☐ Enter password: (something strong)
+☐ Check "Auto confirm user"
+☐ Click "Create user"
+
+═════════════════════════════════════════════════════════════════════
+
+STEP 5: LOGIN TO ADMIN PANEL
+─────────────────────────────────────
+☐ Go to: https://your-domain.com/admin/login
+☐ Enter email and password from Step 4
+☐ Click "Login"
+☐ You should see the admin dashboard
+
+═════════════════════════════════════════════════════════════════════
+
+✅ SUCCESS CHECKLIST
+
+After logging in, verify you can:
+☐ See the dashboard with 4 stat cards
+☐ Click on "Products" in sidebar
+☐ Click on "Pages" in sidebar
+☐ Click on "Users" in sidebar
+☐ Click on "Downloads" in sidebar
+☐ Click on "Settings" in sidebar
+☐ Toggle language (English/العربية)
+☐ View user profile or logout
+
+═════════════════════════════════════════════════════════════════════
+
+📍 QUICK LINKS
+
+Admin Login:
+  https://your-domain.com/admin/login
+
+Admin Dashboard:
+  https://your-domain.com/admin/dashboard
+
+Management Modules:
+  /admin/products      - Manage product catalog
+  /admin/pages         - Create custom pages
+  /admin/users         - Manage admin users
+  /admin/downloads     - Manage downloadable files
+  /admin/settings      - Configure system settings
+
+═════════════════════════════════════════════════════════════════════
+
+⚠️  IMPORTANT NOTES
+
+1. ENVIRONMENT VARIABLES
+   Make sure Supabase environment variables are set in Vercel:
+   - Settings → Environment Variables
+   - Values available in Supabase project settings
+
+2. DATABASE MIGRATION
+   Run the SQL script only ONCE. Running it multiple times will cause errors.
+
+3. FIRST USER CREATION
+   You only need to create the first admin user through SQL.
+   Additional users can be added through the admin panel.
+
+4. PASSWORD RECOVERY
+   If you forget password:
+   - Use Supabase Auth email reset
+   - Or create new user in Supabase dashboard
+
+5. DEVELOPMENT VS PRODUCTION
+   For local development:
+   - Use `npm run dev` or `yarn dev`
+   - Admin panel will work at localhost:3000/admin/login
+
+═════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTATION
+
+For detailed information, read:
+
+- ADMIN_SETUP.md              (Setup & troubleshooting)
+- ADMIN_PANEL_FEATURES.md     (Features & how-to guides)
+- ADMIN_IMPLEMENTATION_SUMMARY.md (Technical overview)
+
+═════════════════════════════════════════════════════════════════════
+
+🎯 NEXT STEPS AFTER LOGIN
+
+1. Add Products
+   - Go to Products → Add Product
+   - Fill in English & Arabic titles
+   - Add category, price, description
+   - Save
+
+2. Create Pages
+   - Go to Pages → Add Page
+   - Create English & Arabic content
+   - Set URL slug
+   - Save
+
+3. Add Users
+   - Go to Users → Add User
+   - Assign role (Editor or Viewer)
+   - User gets access to admin panel
+
+4. Configure Settings
+   - Go to Settings
+   - Update company information
+   - Set contact details
+   - Save
+
+═════════════════════════════════════════════════════════════════════
+
+💬 SUPPORT
+
+If you encounter issues:
+
+1. Check browser console for errors (F12 → Console)
+2. Verify Supabase connection in Vercel dashboard
+3. Review ADMIN_SETUP.md troubleshooting section
+4. Check Supabase Status page for outages
+5. Verify environment variables are correct
+
+═════════════════════════════════════════════════════════════════════
+
+✨ YOU'RE ALL SET!
+
+The admin panel is ready to use. Start managing your content! 🎉
+
+Last Updated: February 2026
+Admin Panel Version: 1.0.0
+
+═════════════════════════════════════════════════════════════════════
