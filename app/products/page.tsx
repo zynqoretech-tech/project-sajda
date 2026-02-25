@@ -6,35 +6,55 @@ import { useLanguage } from "@/lib/language-context";
 
 export default function ProductsPage() {
   const { language, currentContent: content } = useLanguage();
-  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const isArabic = language === "ar";
+  const [activeCategory, setActiveCategory] = useState<string>(isArabic ? "الكل" : "All");
   const Arrow = language === "ar" ? ArrowLeft : ArrowRight;
 
-  const categories = [
+  const categoriesEn = [
     "All",
     "Linoleum",
     "Vinyl",
     "LVT",
     "Carpet Tiles",
-    "Flotex",
     "Entrance",
   ];
+
+  const categoriesAr = [
+    "الكل",
+    "المشمع",
+    "الفينيل",
+    "بلاط الفينيل الفاخر",
+    "بلاط السجاد",
+    "أرضيات المداخل",
+  ];
+
+  const categories = isArabic ? categoriesAr : categoriesEn;
 
   const products = [
     ...content.products.items,
     {
-      title: "Ribbed Texture Carpet",
+      title: isArabic ? "سجاد بملمس محبب" : "Ribbed Texture Carpet",
       image: "/images/product-ribbed-texture.jpeg",
-      category: "Carpet Tiles",
+      category: isArabic ? "بلاط السجاد" : "Carpet Tiles",
+      description: isArabic
+        ? "حل أرضيات عالي الأداء مناسب للتطبيقات التجارية والسكنية"
+        : "High-performance flooring solution suitable for commercial and residential applications",
     },
     {
-      title: "Herringbone Pattern",
+      title: isArabic ? "نمط متعرج" : "Herringbone Pattern",
       image: "/images/product-herringbone-closeup.jpeg",
-      category: "Carpet Tiles",
+      category: isArabic ? "بلاط السجاد" : "Carpet Tiles",
+      description: isArabic
+        ? "حل أرضيات عالي الأداء مناسب للتطبيقات التجارية والسكنية"
+        : "High-performance flooring solution suitable for commercial and residential applications",
     },
     {
-      title: "Greek Key Border",
+      title: isArabic ? "حدود مفتاح يوناني" : "Greek Key Border",
       image: "/images/product-carpet-greek-key.jpeg",
-      category: "Carpet Tiles",
+      category: isArabic ? "بلاط السجاد" : "Carpet Tiles",
+      description: isArabic
+        ? "حل أرضيات عالي الأداء مناسب للتطبيقات التجارية والسكنية"
+        : "High-performance flooring solution suitable for commercial and residential applications",
     },
   ];
 
@@ -45,8 +65,9 @@ export default function ProductsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold mb-4">{content.products.title}</h1>
           <p className="text-xl text-blue-100 max-w-2xl">
-            Discover our comprehensive range of high-quality flooring solutions
-            designed for every environment.
+            {isArabic
+              ? "اكتشف نطاقنا الشامل من حلول الأرضيات عالية الجودة المصممة لكل بيئة"
+              : "Discover our comprehensive range of high-quality flooring solutions designed for every environment."}
           </p>
         </div>
       </div>
@@ -71,7 +92,7 @@ export default function ProductsPage() {
             ))}
           </div>
           <div className="text-sm text-gray-500">
-            Showing {products.length} results
+            {isArabic ? `عرض ${products.length} نتائج` : `Showing ${products.length} results`}
           </div>
         </div>
 
@@ -87,6 +108,10 @@ export default function ProductsPage() {
                   src={item.image}
                   alt={item.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.backgroundColor = "#e5e7eb";
+                  }}
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
               </div>
@@ -95,11 +120,10 @@ export default function ProductsPage() {
                   {item.title}
                 </h3>
                 <p className="text-gray-600 mb-4 line-clamp-2">
-                  High-performance flooring solution suitable for commercial and
-                  residential applications.
+                  {item.description}
                 </p>
                 <div className="flex items-center text-[#0077b6] font-medium">
-                  <span>View details</span>
+                  <span>{isArabic ? "عرض التفاصيل" : "View details"}</span>
                   <Arrow className="w-4 h-4 ml-2 rtl:mr-2 rtl:ml-0 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
                 </div>
               </div>

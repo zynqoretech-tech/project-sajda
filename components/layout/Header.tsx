@@ -18,12 +18,12 @@ export function Header() {
 
   const mainNavItems = [
     { label: content.products, path: "/products" },
-    { label: content.segments, path: "#" },
-    { label: content.inspiration, path: "#" },
+    { label: content.segments, path: "/sectors" },
+    { label: content.inspiration, path: "/inspiration" },
     { label: content.sustainability, path: "/sustainability" },
-    { label: content.installation, path: "#" },
-    { label: content.downloads, path: "#" },
-    { label: content.finder, path: "#" },
+    { label: content.installation, path: "/installation" },
+    { label: content.downloads, path: "/downloads" },
+    { label: content.finder, path: "/finder" },
   ];
 
   const topNavItems = [

@@ -1,0 +1,208 @@
+================================================================================
+                    VISITOR TRACKING SYSTEM QUICKSTART
+================================================================================
+
+What It Does:
+- Records EVERY visitor to your website (device, browser, location, referrer)
+- Tracks engagement: session duration, scroll depth, clicks
+- Shows analytics dashboard in admin panel
+- Tracks where visitors come from (Google, social media, direct, etc.)
+
+================================================================================
+                              SETUP (3 Steps)
+================================================================================
+
+STEP 1: Run SQL to Create Database Tables
+───────────────────────────────────────────────────────────────────────────────
+Location: File "scripts/003_create_visitor_tracking.sql"
+
+Go to: Supabase Dashboard → SQL Editor
+Copy the entire SQL file content and click RUN
+
+Tables created:
+  ✓ visitors - individual visit records (ALL visitor data stored here)
+  ✓ page_analytics_summary - daily page statistics
+  ✓ traffic_sources - traffic source analysis
+
+STEP 2: Verify Tracking is Active
+───────────────────────────────────────────────────────────────────────────────
+Your website already has visitor tracking enabled automatically!
+
+When anyone visits your site, this happens:
+1. VisitorTracker component loads (in layout.tsx)
+2. Tracks: page URL, referrer, device, browser, IP, session time
+3. Sends data to /api/track-visitor endpoint
+4. Data stored in "visitors" table in Supabase
+
+STEP 3: View Analytics in Admin Panel
+───────────────────────────────────────────────────────────────────────────────
+1. Login to admin: /admin/login
+2. Click "Analytics" menu item in sidebar
+3. See:
+   - Total visitors & visits
+   - Daily visit trends (line chart)
+   - Device breakdown (pie chart)
+   - Top pages (bar chart)
+   - Traffic sources (table)
+   - Browser distribution
+   - Country analysis
+
+Filter by: Last 7 Days, Last 30 Days, Last 90 Days
+
+================================================================================
+                           WHAT GETS TRACKED
+================================================================================
+
+Per Visit:
+  • Page URL, title, and path visited
+  • Referrer (where they came from)
+  • Browser (Chrome, Safari, Firefox, Edge)
+  • Operating System (Windows, macOS, Linux, iOS, Android)
+  • Device Type (desktop, mobile, tablet)
+  • IP Address (for location analysis)
+  • Session Duration (how long they stayed, in seconds)
+  • Scroll Depth (how far they scrolled, percentage 0-100)
+  • Click Count (number of clicks on page)
+  • UTM Parameters (marketing campaign tracking)
+
+================================================================================
+                             DATABASE SCHEMA
+================================================================================
+
+TABLE: visitors (Individual visits)
+───────────────────────────────────────────────────────────────────────────────
+Columns:
+  id                    UUID (unique visit ID)
+  visitor_id            TEXT (unique visitor session ID)
+  page_url              TEXT (full URL visited)
+  page_title            TEXT (page title)
+  referrer_url          TEXT (full referrer URL)
+  referrer_domain       TEXT (domain that referred them, e.g., 'google.com')
+  browser_name          TEXT ('Chrome', 'Safari', 'Firefox', 'Edge')
+  browser_version       TEXT (version number)
+  operating_system      TEXT ('Windows', 'macOS', 'iOS', 'Android', etc.)
+  device_type           TEXT ('desktop', 'mobile', 'tablet')
+  visitor_ip            TEXT (IP address)
+  country               TEXT (country name if available)
+  session_duration      INTEGER (seconds)
+  scroll_depth          INTEGER (0-100 percentage)
+  click_count           INTEGER (number of clicks)
+  visited_at            TIMESTAMP (when visit occurred)
+
+Indexes: page_url, visited_at, referrer_domain, device_type, country
+
+TABLE: page_analytics_summary (Daily aggregated stats)
+───────────────────────────────────────────────────────────────────────────────
+Columns:
+  id                    UUID
+  page_url              TEXT
+  page_title            TEXT
+  date                  DATE (aggregation date)
+  unique_visitors       INTEGER (count)
+  total_visits          INTEGER (count)
+  avg_session_duration  DECIMAL (average seconds)
+  total_clicks          INTEGER (sum)
+  bounce_rate           DECIMAL (percentage)
+
+Used by: Analytics dashboard for daily trends
+
+================================================================================
+                              API ENDPOINT
+================================================================================
+
+POST /api/track-visitor
+
+Automatically called when:
+  • User visits a page
+  • User leaves a page (beforeunload event)
+  • Data includes all metrics above
+
+Response:
+  {
+    "success": true,
+    "data": {
+      "id": "uuid-of-visit",
+      "visitor_id": "visitor_123_abc",
+      "page_url": "https://yourdomain.com/products",
+      "visited_at": "2024-02-25T10:30:00Z"
+    }
+  }
+
+================================================================================
+                            ADMIN ANALYTICS PAGE
+================================================================================
+
+Location: /admin/analytics
+
+Features:
+  1. Key Metrics (5 cards at top)
+     - Total Visitors (unique sessions)
+     - Total Visits (all page views)
+     - Avg Session Duration (seconds)
+     - Top Device Type (desktop/mobile/tablet)
+     - Top Country (geographic source)
+
+  2. Charts
+     - Daily Visits (line chart) - visit trends over time
+     - Device Breakdown (pie chart) - device type distribution
+     - Top Pages (bar chart) - most visited pages
+     - Browser Distribution (pie chart) - Chrome, Safari, etc.
+
+  3. Traffic Sources Table
+     - Domain (where they came from)
+     - Visits (number of visits from that domain)
+     - % (percentage of total traffic)
+
+  4. Date Range Selector
+     - Last 7 Days
+     - Last 30 Days (default)
+     - Last 90 Days
+
+================================================================================
+                            QUICK TROUBLESHOOTING
+================================================================================
+
+Q: No visitor data showing?
+A: 1. Check database tables created (run SQL)
+   2. Wait a few minutes for data to accumulate
+   3. Open browser console (F12), check Network tab
+   4. Look for POST to /api/track-visitor (should be 200 status)
+
+Q: Page shows "Loading Analytics..."?
+A: System is processing visitor data. Wait a moment and refresh.
+
+Q: How often is data updated?
+A: Real-time. Data stored immediately when visitor leaves page.
+
+Q: How long is data kept?
+A: Indefinitely in Supabase (unless you delete manually).
+
+Q: Can I delete visitor data?
+A: Yes. Go to Supabase → visitors table → select rows → delete.
+   Or: CREATE POLICY to auto-delete after 90 days if desired.
+
+================================================================================
+                              FILE LOCATIONS
+================================================================================
+
+Database:
+  scripts/003_create_visitor_tracking.sql   - Create tables SQL
+
+API:
+  app/api/track-visitor/route.ts            - Tracking endpoint
+
+Components:
+  components/analytics/VisitorTracker.tsx   - Auto-tracking component
+  hooks/use-track-visitor.ts                - Tracking hook logic
+
+Admin Panel:
+  app/admin/analytics/page.tsx              - Analytics dashboard
+
+Documentation:
+  VISITOR_TRACKING_SETUP.md                 - Full documentation
+  VISITOR_TRACKING_QUICKSTART.txt           - This file
+
+================================================================================
+
+Ready to track visitors? Just visit your website and check /admin/analytics!
+

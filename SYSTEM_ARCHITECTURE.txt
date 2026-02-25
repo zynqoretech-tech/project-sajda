@@ -1,0 +1,271 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                         SYSTEM ARCHITECTURE DIAGRAM                        ║
+║                  SAJDA FLOORING ADMIN PANEL + VISITOR TRACKING             ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         🌐 PUBLIC WEBSITE                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │  Homepage    │  │  Products    │  │  Sectors     │  │ Inspiration  │  │
+│  │  (English &  │  │  (Bilingual) │  │ (Bilingual)  │  │(Bilingual)   │  │
+│  │   Arabic)    │  │              │  │              │  │              │  │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  │
+│         │                 │                 │                 │           │
+│         ├──────────────────┴─────────────────┴─────────────────┤           │
+│         │                                                       │           │
+│  ┌──────▼───────────────────────────────────────────────────────────────┐  │
+│  │              VisitorTracker Component (Auto-Enabled)               │  │
+│  │  - Initializes on every page load                                  │  │
+│  │  - Tracks: device, browser, IP, referrer, page, etc              │  │
+│  │  - Monitors: session duration, scroll depth, clicks              │  │
+│  │  - Sends to /api/track-visitor on page unload                    │  │
+│  └──────┬───────────────────────────────────────────────────────────┬──┘  │
+│         │                                                               │    │
+│         ▼                                                               ▼    │
+│  ┌─────────────┐                                            ┌──────────────┤
+│  │ Data Sent:  │                                            │ All Pages    │
+│  │ - Page URL  │                                            │ Have         │
+│  │ - Device    │                                            │ Tracking    │
+│  │ - Browser   │                                            │ Enabled      │
+│  │ - Referrer  │                                            └──────────────┤
+│  │ - IP        │                                                           │
+│  │ - etc       │                                                           │
+│  └─────────────┘                                                           │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      │ HTTP POST
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    📡 API ENDPOINT: /api/track-visitor                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Processes incoming visitor data:                                          │
+│  ✓ Parses user agent (browser, OS, device)                               │
+│  ✓ Extracts IP address from request headers                              │
+│  ✓ Parses referrer domain                                                │
+│  ✓ Inserts record into visitors table                                    │
+│  ✓ Updates page_analytics_summary (daily stats)                          │
+│  ✓ Returns success response                                              │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      │ INSERT/UPDATE
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         🗄️  SUPABASE POSTGRESQL                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐        │
+│  │   VISITORS       │  │   PAGE_ANALYTICS │  │   TRAFFIC_       │        │
+│  │   (Main Table)   │  │   _SUMMARY       │  │   SOURCES        │        │
+│  ├──────────────────┤  ├──────────────────┤  ├──────────────────┤        │
+│  │ • id             │  │ • id             │  │ • id             │        │
+│  │ • visitor_id     │  │ • page_url       │  │ • referrer_domain│        │
+│  │ • page_url       │  │ • date           │  │ • visit_count    │        │
+│  │ • page_title     │  │ • unique_visitors│  │ • date           │        │
+│  │ • device_type    │  │ • total_visits   │  │ • utm_params     │        │
+│  │ • browser_name   │  │ • avg_session    │  │                  │        │
+│  │ • os             │  │ • bounce_rate    │  │ ⭐ FOR ANALYTICS│        │
+│  │ • referrer_url   │  │ • updated_at     │  │ SOURCE ANALYSIS  │        │
+│  │ • referrer_domain│  │ • click_count    │  │                  │        │
+│  │ • country        │  │                  │  │                  │        │
+│  │ • visitor_ip     │  │ ⭐ AUTO-        │  │                  │        │
+│  │ • session_dur... │  │ POPULATED BY API │  │                  │        │
+│  │ • scroll_depth   │  │                  │  │                  │        │
+│  │ • click_count    │  │                  │  │                  │        │
+│  │ • visited_at     │  │                  │  │                  │        │
+│  │                  │  │                  │  │                  │        │
+│  │ ✅ RLS ENABLED  │  │ ✅ RLS ENABLED  │  │ ✅ RLS ENABLED  │        │
+│  │ ✅ INDEXED      │  │ ✅ INDEXED      │  │ ✅ INDEXED      │        │
+│  └──────────────────┘  └──────────────────┘  └──────────────────┘        │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                         ┌────────────┴────────────┐
+                         │                         │
+                         ▼                         ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    🔐 ADMIN AUTHENTICATION / AUTH                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Supabase Auth:                                                            │
+│  • Email/Password authentication                                          │
+│  • Session management with HTTP-only cookies                             │
+│  • Middleware for protected routes                                       │
+│  • Automatic token refresh                                               │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    👤 ADMIN PROFILE TABLE (admin_profiles)                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Stores admin user information:                                            │
+│  • id (references auth.users)                                             │
+│  • email                                                                  │
+│  • role ('super_admin', 'editor', 'viewer')                              │
+│  • created_at, updated_at                                                │
+│                                                                              │
+│  Used by: RLS policies to authorize admin actions                         │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                        ┌─────────────┴─────────────┐
+                        │                           │
+                        ▼                           ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       🔐 ADMIN CONTROL PANEL                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                    /admin/login (Bilingual)                        │  │
+│  │                  Email + Password Login Form                       │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│                             │                                               │
+│                             ▼ (After Auth)                                 │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                /admin/dashboard (Main Hub)                         │  │
+│  │                 - Overview metrics                                 │  │
+│  │                 - Recent activities                                │  │
+│  │                 - Quick links                                      │  │
+│  │                 - Sidebar navigation                               │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│         │          │         │          │          │          │            │
+│         ▼          ▼         ▼          ▼          ▼          ▼            │
+│  ┌────────────┐ ┌─────┐ ┌─────┐ ┌────────┐ ┌──────┐ ┌──────────┐         │
+│  │ Products   │ │Pages│ │Users│ │Downloads│ │Settings │ Analytics │       │
+│  │Management  │ │Mgmt │ │Mgmt │ │  Mgmt  │ │Panel  │ │Dashboard │       │
+│  └────────────┘ └─────┘ └─────┘ └────────┘ └──────┘ └──────────┘         │
+│                                                            │                │
+│                                                            ▼                │
+│  ┌────────────────────────────────────────────────────────────────────┐   │
+│  │    📊 ANALYTICS DASHBOARD (⭐ NEW - Shows All Visitor Data)       │   │
+│  │                                                                    │   │
+│  │    Key Metrics (5 cards):                                         │   │
+│  │    • Total Visitors    • Total Visits    • Avg Session           │   │
+│  │    • Top Device Type   • Top Country                             │   │
+│  │                                                                    │   │
+│  │    Charts & Visualizations:                                      │   │
+│  │    • Daily Visits (line chart)          - Trends over time       │   │
+│  │    • Device Breakdown (pie)             - Mobile/Desktop/Tablet  │   │
+│  │    • Top Pages (bar chart)              - Most visited pages     │   │
+│  │    • Browser Distribution (pie)         - Chrome/Safari/Firefox  │   │
+│  │    • Traffic Sources Table              - Top referrer domains   │   │
+│  │                                                                    │   │
+│  │    Date Range Filter:                                            │   │
+│  │    • Last 7 Days  • Last 30 Days  • Last 90 Days                │   │
+│  │                                                                    │   │
+│  │    Data Comes From: visitors table in Supabase                  │   │
+│  │                                                                    │   │
+│  └────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+│  All Modules Support:                                                      │
+│  ✅ Bilingual (English & Arabic)                                          │
+│  ✅ CRUD operations (Create, Read, Update, Delete)                        │
+│  ✅ Search & filtering                                                    │
+│  ✅ Role-based access control                                             │
+│  ✅ Audit logging                                                         │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+                            DATA FLOW SUMMARY
+═════════════════════════════════════════════════════════════════════════════
+
+1. VISITOR VISITS WEBSITE
+   Website loads ➜ VisitorTracker initializes ➜ Tracks all metrics
+
+2. VISITOR LEAVES PAGE / CLOSES WINDOW
+   beforeunload event triggered ➜ POST /api/track-visitor called
+
+3. API PROCESSES DATA
+   Parses user agent ➜ Extracts IP ➜ Inserts to database
+
+4. DATA STORED
+   visitors table ➜ page_analytics_summary updated ➜ RLS policies enforce security
+
+5. ADMIN VIEWS ANALYTICS
+   /admin/analytics ➜ Fetches visitors table ➜ Processes data ➜ Shows charts
+
+6. ADMIN MANAGES CONTENT
+   Add products ➜ Edit pages ➜ Create downloads ➜ Change settings
+
+
+═════════════════════════════════════════════════════════════════════════════
+                           SECURITY LAYERS
+═════════════════════════════════════════════════════════════════════════════
+
+1. AUTHENTICATION
+   ✓ Supabase Auth with email/password
+   ✓ Session management with HTTP-only cookies
+   ✓ Middleware verification on protected routes
+
+2. AUTHORIZATION (Role-Based Access Control)
+   ✓ super_admin - Full access to all modules
+   ✓ editor - Can manage content, view analytics
+   ✓ viewer - Read-only access to analytics
+
+3. DATA SECURITY (Row-Level Security)
+   ✓ All tables have RLS enabled
+   ✓ Policies control read/write access
+   ✓ Public can only insert visitor data
+   ✓ Only authenticated admins can read analytics
+
+4. PASSWORD SECURITY
+   ✓ Passwords hashed with bcrypt by Supabase
+   ✓ Secure password reset flow
+   ✓ Automatic session expiration
+
+
+═════════════════════════════════════════════════════════════════════════════
+                       PERFORMANCE OPTIMIZATIONS
+═════════════════════════════════════════════════════════════════════════════
+
+Database:
+✓ Indexes on frequently queried columns (page_url, visited_at, date)
+✓ Page analytics summary table for fast daily stats
+✓ Traffic sources table for quick referrer analysis
+
+API:
+✓ Visitor data sent via sendBeacon when possible (reliable on close)
+✓ Async page analytics updates (doesn't block tracking)
+
+Frontend:
+✓ Client-side caching of visitor ID in localStorage
+✓ Efficient event listeners with passive=true for scroll
+✓ Regular interval updates (5 seconds) for session tracking
+
+
+═════════════════════════════════════════════════════════════════════════════
+                           TECH STACK
+═════════════════════════════════════════════════════════════════════════════
+
+Frontend:
+  • Next.js 16 (React framework)
+  • TypeScript (type safety)
+  • Tailwind CSS (styling)
+  • Recharts (analytics charts)
+
+Backend/Database:
+  • Supabase (PostgreSQL database + Auth)
+  • Edge Functions support
+  • Row-Level Security (RLS)
+
+Authentication:
+  • Supabase Auth
+  • Email/Password
+  • JWT tokens
+  • HTTP-only cookies
+
+Analytics:
+  • Real-time visitor tracking
+  • Client-side engagement metrics
+  • Server-side aggregation
+
+═════════════════════════════════════════════════════════════════════════════
